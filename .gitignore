@@ -1,0 +1,41 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.csproj.user
+*.VC.db
+*.VC.opendb
+
+# NuGet
+packages/
+*.nupkg
+project.lock.json
+
+# SQL Server yedekleri ve veritabanı dosyaları
+*.bak
+*.mdf
+*.ldf
+*.trn
+*.ndf
+
+# Derleme / yayın çıktıları
+publish/
+*.pdb
+*.cache
+*.log
+
+# Yerel ayarlar ve sırlar
+appsettings.Development.json
+secrets.json
+*.local
+*.env
+
+# İşletim sistemi / geçici dosyalar
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
