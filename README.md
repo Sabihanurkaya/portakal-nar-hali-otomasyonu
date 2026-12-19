@@ -2,7 +2,7 @@
 
 Veritabanı Yönetim Sistemleri dersi final projesi için hazırladığım bir hal otomasyonu. Antalya'daki bir portakal ve nar halinin üretici, ürün, müşteri, stok ve satış kayıtlarını tutmak için yapıyorum.
 
-Bu adımda sadece veritabanı tablolarını oluşturdum ve örnek verileri ekledim.
+Şu ana kadar veritabanı tablolarını oluşturdum, örnek verileri ekledim ve tüm ekleme/listeleme/güncelleme/silme işlemlerini yapan stored procedure'leri yazdım.
 
 Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_Otomasyonu**
 
@@ -15,7 +15,8 @@ Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_O
 ├── ER_Diyagrami.png          # Tabloların ilişkilerini gösteren diyagram
 └── veritabani/
     ├── 01_Tablolar.sql       # Veritabanı ve 6 tablo
-    └── 02_Veriler.sql        # Örnek veriler (INSERT cümleleri)
+    ├── 02_Veriler.sql        # Örnek veriler (INSERT cümleleri)
+    └── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
 ```
 
 ## Tablolar
@@ -81,6 +82,88 @@ Satışlar: 7.250,00 (Beklemede), 5.500,00 (Ödendi), 14.300,00 (Beklemede).
 
 Stok hareketlerinde girişlerde üretici yazılıdır; satış çıkışlarında ve firede üretici boş (`NULL`) bırakılmıştır.
 
+## Stored Procedure'ler
+
+Ödevde istenen kural: **CRUD işlemlerinin tamamı stored procedure kullanılarak yapılacak.** Yani ileride C# ekranlarından doğrudan `INSERT`, `SELECT`, `UPDATE`, `DELETE` yazmayacağız; sadece bu prosedürleri çağıracağız.
+
+CRUD'ın açılımı:
+
+- **C**reate → Ekle
+- **R**ead → Listele / Ara
+- **U**pdate → Güncelle
+- **D**elete → Sil
+
+`veritabani/03_Prosedurler.sql` dosyasında 6 tablo için toplam **27 prosedür** var: her tablo için Ekle, Listele, Güncelle, Sil (6 × 4 = 24) ve Ürün, Üretici, Müşteri için birer arama prosedürü (3).
+
+### Stored Procedure nedir, ne işe yarar?
+
+Stored procedure (saklı yordam), veritabanında bir isim altında kayıtlı olarak duran ve çağrıldığında çalışan SQL kodlarıdır. Bir işlemi (ekleme, listeleme, güncelleme, silme, hesaplama vb.) tek bir isim altında toplar. Uygulama sadece prosedürün adını çağırır; asıl SQL işlemleri veritabanının içinde çalışır.
+
+Genel olarak kullanım amaçları:
+
+- **Tekrar kullanılabilirlik:** Aynı işlem farklı yerlerden sadece prosedür adı çağrılarak yapılır; aynı SQL kodu tekrar tekrar yazılmaz.
+- **Kolay bakım:** Kod veritabanında tek bir yerde durur. Değişiklik gerekirse prosedür güncellenir; uygulamadaki kodları değiştirmek gerekmez.
+- **Güvenlik:** Uygulama doğrudan tablolarla uğraşmaz, prosedürü çağırır. Prosedürün içindeki SQL dışarıdan görünmez ve doğrudan değiştirilemez. Parametre kullanımı SQL injection riskini azaltır.
+- **Performans:** Prosedürler veritabanı tarafından derlenip saklanır; sık kullanılan işlemler daha hızlı çalışır ve uygulama ile veritabanı arasında daha az veri gidip gelir.
+- **Merkezi kural kontrolü:** "Miktar 0'dan büyük olmalı", "kayıt yoksa hata ver" gibi kurallar tek bir yerde, veritabanında kontrol edilir.
+
+Genel CRUD karşılıkları:
+
+- **Ekle prosedürleri:** Tabloya yeni kayıt ekler (`INSERT`).
+- **Listele prosedürleri:** Tablodaki kayıtları getirir (`SELECT`).
+- **Ara prosedürleri:** Belirli bir kelimeye veya değere göre kayıt arar (`SELECT` + `LIKE`).
+- **Güncelle prosedürleri:** Mevcut kaydın bilgilerini değiştirir (`UPDATE`).
+- **Sil prosedürleri:** Kaydı tablodan kaldırır (`DELETE`).
+
+Stored procedure'ler bankacılık, e-ticaret, stok, muhasebe ve rezervasyon gibi sistemlerde yaygın olarak kullanılır. Uygulamalar bu prosedürleri SQL'de `EXEC prosedur_adi` ile, C# gibi bir programlama dilinde ise `CommandType.StoredProcedure` ile çağırır.
+
+Kısaca: **Stored procedure'ler, uygulama ile veritabanı arasındaki işlemleri tek bir isim altında toplayan, tekrar kullanılabilir ve güvenli SQL parçalarıdır.**
+
+### Prosedür listesi
+
+| Tablo | Ekle | Listele | Ara | Güncelle | Sil |
+|---|---|---|---|---|---|
+| Ürünler | `usp_UrunEkle` | `usp_UrunListele` | `usp_UrunAra` | `usp_UrunGuncelle` | `usp_UrunSil` |
+| Üreticiler | `usp_UreticiEkle` | `usp_UreticiListele` | `usp_UreticiAra` | `usp_UreticiGuncelle` | `usp_UreticiSil` |
+| Müşteriler | `usp_MusteriEkle` | `usp_MusteriListele` | `usp_MusteriAra` | `usp_MusteriGuncelle` | `usp_MusteriSil` |
+| Satışlar | `usp_SatisEkle` | `usp_SatisListele` | – | `usp_SatisGuncelle` | `usp_SatisSil` |
+| Satış Detayları | `usp_SatisDetayEkle` | `usp_SatisDetayListele` | – | `usp_SatisDetayGuncelle` | `usp_SatisDetaySil` |
+| Stok Hareketleri | `usp_StokHareketEkle` | `usp_StokHareketListele` | – | `usp_StokHareketGuncelle` | `usp_StokHareketSil` |
+
+Ek notlar:
+
+- `usp_SatisListele` isteğe bağlı olarak `@Baslangic`, `@Bitis` ve `@Musteri_id` alabilir; boş bırakılırsa tüm satışları getirir.
+- `usp_StokHareketListele` isteğe bağlı olarak `@Baslangic`, `@Bitis` ve `@Urun_id` alabilir.
+- `usp_SatisDetayListele` hangi satışın kalemleri isteniyorsa `@Satis_id` parametresiyle çağrılır.
+- `usp_UrunAra`, `usp_UreticiAra` ve `usp_MusteriAra` tek bir `@Arama` metni alır; ilgili alanlarda `LIKE` ile arama yapar.
+
+### Kodda geçen temel ifadeler
+
+| İfade | Ne işe yarar? |
+|---|---|
+| `CREATE OR ALTER PROCEDURE` | Prosedürü oluşturur; aynı isimde varsa günceller. |
+| `@parametre` | Prosedüre dışarıdan verilen değer (C# tarafında `Parameters.AddWithValue` ile gönderilir). |
+| `OUTPUT` | Prosedürün dışarıya değer geri vermesini sağlar. `Ekle` prosedürlerinde yeni kaydın id'sini almak için kullanılır. |
+| `SCOPE_IDENTITY()` | Aynı işlem içinde en son eklenen kaydın `IDENTITY` değerini (id'sini) verir. |
+| `SET NOCOUNT ON` | "X satır etkilendi" mesajlarını kapatır; işlemi durdurmaz. |
+| `@@ROWCOUNT` | Son işlemden kaç satır etkilendiğini söyler. Güncelleme/silmede `0` ise kayıt bulunamamış demektir. |
+| `THROW` | Anlamlı bir hata mesajı fırlatır (örn. "Ürün bulunamadı."). |
+| `BEGIN TRY / END TRY` ve `BEGIN CATCH / END CATCH` | Hata olursa yakalanıp işlemin geri alınmasını sağlar. |
+| `BEGIN TRANSACTION / COMMIT / ROLLBACK` | Birden fazla tabloya yazan işlemlerde ya hepsinin olmasını ya da hiçbirinin olmamasını sağlar. |
+
+### Prosedürlerin önemli davranışları
+
+- `usp_SatisDetayEkle` satış kalemini eklerken otomatik olarak `CIKIS` tipinde bir stok hareketi de ekler ve bunu `Satis_Detay_id` ile kaleme bağlar.
+- `usp_SatisDetayGuncelle` kalem miktarı değişince bağlı `CIKIS` hareketinin miktarını da günceller.
+- `usp_SatisDetaySil` önce kaleme bağlı stok hareketini, sonra satış kalemini siler.
+- `usp_SatisSil` satışa bağlı stok hareketlerini ve kalemleri, en son da satış fişini siler.
+- `usp_StokHareketSil` satışa bağlı bir stok hareketinin doğrudan silinmesini engeller; böyle bir hareket için satış kaleminin silinmesi gerekir.
+- `usp_UrunGuncelle` içinde `@Stok_kg` boş (`NULL`) verilirse ürünün stoğuna dokunulmaz.
+- Ekleme prosedürlerinin hepsi yeni kaydın id'sini `OUTPUT` parametresiyle geri verir.
+- Hatalı veya bulunamayan kayıt durumlarında `THROW` ile Türkçe hata mesajı döner (örn. "Müşteri bulunamadı.", "Miktar 0'dan büyük olmalı.").
+
+> **Not:** Stok düşmesi, ara toplam, fiş toplam tutarı ve müşteri bakiyesi gibi otomatik hesaplamalar bu adımda prosedürlerin içinde yapılmıyor. Bunlar sonraki adımda trigger'larla otomatik hale getirilecek. C# WinForms ekranları da ileride bu prosedürleri `CommandType.StoredProcedure` ile çağıracak; C# içinde doğrudan SQL yazılmayacak.
+
 ## Şimdilik Durum
 
 - [x] Veritabanı ve 6 tablo
@@ -88,5 +171,6 @@ Stok hareketlerinde girişlerde üretici yazılıdır; satış çıkışlarında
 - [x] Kısıtlar
 - [x] ER diyagramı (`ER_Diyagrami.png`)
 - [x] Örnek veriler
+- [x] Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil) – 27 prosedür
 
-Sonraki adımlarda otomasyonun diğer kısımlarını ve ekranları ekleyeceğim.
+Sonraki adımlarda trigger'lar, index'ler, özel rapor sorguları ve C# WinForms ekranlarını ekleyeceğim.
