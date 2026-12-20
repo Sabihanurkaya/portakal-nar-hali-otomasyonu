@@ -2,7 +2,7 @@
 
 Veritabanı Yönetim Sistemleri dersi final projesi için hazırladığım bir hal otomasyonu. Antalya'daki bir portakal ve nar halinin üretici, ürün, müşteri, stok ve satış kayıtlarını tutmak için yapıyorum.
 
-Şu ana kadar veritabanı tablolarını oluşturdum, örnek verileri ekledim ve tüm ekleme/listeleme/güncelleme/silme işlemlerini yapan stored procedure'leri yazdım.
+Şu ana kadar veritabanı tablolarını oluşturdum, örnek verileri ekledim, tüm ekleme/listeleme/güncelleme/silme işlemlerini yapan stored procedure'leri ve otomatik hesaplamalar için trigger'ları yazdım.
 
 Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_Otomasyonu**
 
@@ -16,7 +16,8 @@ Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_O
 └── veritabani/
     ├── 01_Tablolar.sql       # Veritabanı ve 6 tablo
     ├── 02_Veriler.sql        # Örnek veriler (INSERT cümleleri)
-    └── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
+    ├── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
+    └── 04_Triggerlar.sql     # Trigger'lar (stok, satış toplamı, müşteri bakiyesi)
 ```
 
 ## Tablolar
@@ -162,7 +163,33 @@ Ek notlar:
 - Ekleme prosedürlerinin hepsi yeni kaydın id'sini `OUTPUT` parametresiyle geri verir.
 - Hatalı veya bulunamayan kayıt durumlarında `THROW` ile Türkçe hata mesajı döner (örn. "Müşteri bulunamadı.", "Miktar 0'dan büyük olmalı.").
 
-> **Not:** Stok düşmesi, ara toplam, fiş toplam tutarı ve müşteri bakiyesi gibi otomatik hesaplamalar bu adımda prosedürlerin içinde yapılmıyor. Bunlar sonraki adımda trigger'larla otomatik hale getirilecek. C# WinForms ekranları da ileride bu prosedürleri `CommandType.StoredProcedure` ile çağıracak; C# içinde doğrudan SQL yazılmayacak.
+> **Not:** Stok düşmesi, ara toplam, fiş toplam tutarı ve müşteri bakiyesi gibi otomatik hesaplamalar prosedürlerin içinde yapılmıyor; aşağıdaki Trigger'lar bölümündeki tetikleyicilerle otomatik yapılıyor. C# WinForms ekranları da ileride bu prosedürleri `CommandType.StoredProcedure` ile çağıracak; C# içinde doğrudan SQL yazılmayacak.
+
+## Trigger'lar
+
+Trigger (tetikleyici), bir tabloda ekleme, güncelleme veya silme yapıldığında kendiliğinden çalışan SQL kodudur. Yani "bu tabloya bir şey eklenince şunu da otomatik yap" demek için kullanılır. Bu projede 3 trigger var:
+
+| Trigger | Hangi tabloda? | Ne zaman çalışır? | Ne yapar? |
+|---|---|---|---|
+| `TRG_StokGuncelle` | `Stok_Hareketleri_table` | Hareket eklenince, güncellenince, silinince | `GIRIS` ve `IADE` stoğu artırır; `CIKIS` ve `FIRE` stoğu azaltır. Stok sıfırın altına düşecekse işlemi geri alır ve "Stok yetersiz..." hatası verir. |
+| `TRG_SatisToplam` | `Satis_Detaylari_table` | Satış detayı eklenince, güncellenince, silinince | İlgili satış fişinin `Toplam_Tutar` değerini kalemlerden yeniden hesaplar. |
+| `TRG_MusteriBakiye` | `Satisler_table` | Satış fişi eklenince, güncellenince, silinince | Müşterinin `Bakiye` değerini günceller. `Ödendi` veya `İptal` olmayan fişlerin toplamını bakiyeye ekler. |
+
+### Trigger'lar nasıl çalışır?
+
+- Trigger içinde iki sanal tablo vardır: `inserted` ve `deleted`.
+  - `INSERT` işleminde yeni satırlar `inserted` içindedir, `deleted` boştur.
+  - `DELETE` işleminde silinen satırlar `deleted` içindedir, `inserted` boştur.
+  - `UPDATE` işleminde eski satırlar `deleted`, yeni satırlar `inserted` içindedir.
+- `TRG_StokGuncelle` önce eski hareketlerin stoğa etkisini geri alır (`deleted`), sonra yeni hareketlerin etkisini uygular (`inserted`). Böylece ekleme, güncelleme ve silmede stok doğru kalır.
+- `TRG_SatisToplam` etkilenen satış fişini bulur ve `MiktarKg * Birim_Fiyat` toplamını `Toplam_Tutar` alanına yazar.
+- `TRG_MusteriBakiye` de eski fişlerin bakiyeye etkisini geri alır, yeni fişlerinkini ekler.
+- `Ara_Toplam` canlı veritabanında hesaplanan (computed) kolondur; SQL Server bu kolonu `MiktarKg * Birim_Fiyat` olarak kendisi hesaplar. Bu yüzden trigger'da ayrıca güncellenmez.
+
+`veritabani/04_Triggerlar.sql` dosyası çalıştırılırken trigger'lardan önce iki küçük hazırlık yapılır:
+
+- Ürün stoğundaki eski `CHECK` kısıtı kaldırılır; stok kontrolünü artık `TRG_StokGuncelle` yapar.
+- `Ara_Toplam` normal bir kolonsa hesaplanan kolona çevrilir (canlı veritabanında zaten hesaplanan kolondur).
 
 ## Şimdilik Durum
 
@@ -172,5 +199,6 @@ Ek notlar:
 - [x] ER diyagramı (`ER_Diyagrami.png`)
 - [x] Örnek veriler
 - [x] Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil) – 27 prosedür
+- [x] Trigger'lar (stok, satış toplamı, müşteri bakiyesi) – 3 trigger
 
-Sonraki adımlarda trigger'lar, index'ler, özel rapor sorguları ve C# WinForms ekranlarını ekleyeceğim.
+Sonraki adımlarda index'ler, özel rapor sorguları ve C# WinForms ekranlarını ekleyeceğim.
