@@ -2,7 +2,7 @@
 
 Veritabanı Yönetim Sistemleri dersi final projesi için hazırladığım bir hal otomasyonu. Antalya'daki bir portakal ve nar halinin üretici, ürün, müşteri, stok ve satış kayıtlarını tutmak için yapıyorum.
 
-Şu ana kadar veritabanı tablolarını oluşturdum, örnek verileri ekledim, tüm ekleme/listeleme/güncelleme/silme işlemlerini yapan stored procedure'leri ve otomatik hesaplamalar için trigger'ları yazdım.
+Şu ana kadar veritabanı tablolarını oluşturdum, örnek verileri ekledim, tüm ekleme/listeleme/güncelleme/silme işlemlerini yapan stored procedure'leri, otomatik hesaplamalar için trigger'ları ve sorguları hızlandıran index'leri yazdım.
 
 Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_Otomasyonu**
 
@@ -17,7 +17,8 @@ Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_O
     ├── 01_Tablolar.sql       # Veritabanı ve 6 tablo
     ├── 02_Veriler.sql        # Örnek veriler (INSERT cümleleri)
     ├── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
-    └── 04_Triggerlar.sql     # Trigger'lar (stok, satış toplamı, müşteri bakiyesi)
+    ├── 04_Triggerlar.sql     # Trigger'lar (stok, satış toplamı, müşteri bakiyesi)
+    └── 05_Indexler.sql       # Index'ler (ürün, satış, stok hareketi)
 ```
 
 ## Tablolar
@@ -186,6 +187,30 @@ Trigger (tetikleyici), bir tabloda ekleme, güncelleme veya silme yapıldığın
 - `TRG_MusteriBakiye` de eski fişlerin bakiyeye etkisini geri alır, yeni fişlerinkini ekler.
 - `Ara_Toplam` canlı veritabanında hesaplanan (computed) kolondur; SQL Server bu kolonu `MiktarKg * Birim_Fiyat` olarak kendisi hesaplar. Bu yüzden trigger'da ayrıca güncellenmez.
 
+## Index'ler
+
+Index (dizin), kitabın sonundaki dizin gibi düşünülebilir: tablodaki verileri değiştirmez, arama ve sıralamayı hızlandırır. `veritabani/05_Indexler.sql` dosyasında 3 farklı tabloda birer nonclustered index var:
+
+| Index | Tablo | Anahtar kolonlar | INCLUDE kolonlar | Ne için kullanılır? |
+|---|---|---|---|---|
+| `IX_Urunler_Kategori_UrunAdi` | `Urunler_table` | `Kategori, Urun_Adi` | `Kalite_Sinifi, Birim_Fiyat, Stok_kg` | Ürünleri kategori ve ürün adına göre sıralayıp listelerken |
+| `IX_Satisler_table_Musteri_Tarih` | `Satisler_table` | `Musteri_id, Satis_Tarihi` | `Toplam_Tutar, Odeme_Durumu` | Satışları müşteri ve tarih aralığına göre listelerken |
+| `IX_StokHareketleri_Urun_Tarih` | `Stok_Hareketleri_table` | `Urun_id, Islem_Tarihi` | `Hareket_tipi, Miktar_kg` | Stok hareketlerini ürün ve tarih aralığına göre listelerken |
+
+Kodda kullanılan yapı:
+
+```sql
+CREATE NONCLUSTERED INDEX IX_Urunler_Kategori_UrunAdi
+ON Urunler_table (Kategori, Urun_Adi)
+INCLUDE (Kalite_Sinifi, Birim_Fiyat, Stok_kg);
+```
+
+- **NONCLUSTERED:** Tablodaki satırların fiziksel sırasını değiştirmeyen ayrı bir index listesi oluşturur.
+- **ON Tablo (kolonlar):** Arama ve sıralamada kullanılan anahtar kolonlardır.
+- **INCLUDE (kolonlar):** Sorguda istenen ek kolonlardır; tabloya geri gidilmeden index içinden okunabilir.
+
+Üç index de `CREATE NONCLUSTERED INDEX ... ON ... INCLUDE (...)` yapısındadır ve her biri farklı bir tablodadır. Bu index'ler `usp_UrunListele`, `usp_SatisListele` ve `usp_StokHareketListele` prosedürlerinin kullandığı filtre ve sıralamaları destekler.
+
 ## Şimdilik Durum
 
 - [x] Veritabanı ve 6 tablo
@@ -195,5 +220,6 @@ Trigger (tetikleyici), bir tabloda ekleme, güncelleme veya silme yapıldığın
 - [x] Örnek veriler
 - [x] Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil) – 27 prosedür
 - [x] Trigger'lar (stok, satış toplamı, müşteri bakiyesi) – 3 trigger
+- [x] Index'ler (ürün, satış, stok hareketi) – 3 nonclustered index
 
-Sonraki adımlarda index'ler, özel rapor sorguları ve C# WinForms ekranlarını ekleyeceğim.
+Sonraki adımlarda özel rapor sorguları ve C# WinForms ekranlarını ekleyeceğim.
