@@ -16,8 +16,7 @@ Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_O
 └── veritabani/
     ├── 01_Tablolar.sql       # Veritabanı ve 6 tablo
     ├── 02_Veriler.sql        # Örnek veriler (INSERT cümleleri)
-    ├── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
-    └── 04_Triggerlar.sql     # Trigger'lar (stok, satış toplamı, müşteri bakiyesi)
+    └── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
 ```
 
 ## Tablolar
@@ -185,11 +184,6 @@ Trigger (tetikleyici), bir tabloda ekleme, güncelleme veya silme yapıldığın
 - `TRG_SatisToplam` etkilenen satış fişini bulur ve `MiktarKg * Birim_Fiyat` toplamını `Toplam_Tutar` alanına yazar.
 - `TRG_MusteriBakiye` de eski fişlerin bakiyeye etkisini geri alır, yeni fişlerinkini ekler.
 - `Ara_Toplam` canlı veritabanında hesaplanan (computed) kolondur; SQL Server bu kolonu `MiktarKg * Birim_Fiyat` olarak kendisi hesaplar. Bu yüzden trigger'da ayrıca güncellenmez.
-
-`veritabani/04_Triggerlar.sql` dosyası çalıştırılırken trigger'lardan önce iki küçük hazırlık yapılır:
-
-- Ürün stoğundaki eski `CHECK` kısıtı kaldırılır; stok kontrolünü artık `TRG_StokGuncelle` yapar.
-- `Ara_Toplam` normal bir kolonsa hesaplanan kolona çevrilir (canlı veritabanında zaten hesaplanan kolondur).
 
 ## Şimdilik Durum
 
