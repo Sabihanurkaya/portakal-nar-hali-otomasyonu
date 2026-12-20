@@ -1,24 +1,6 @@
 ﻿USE Hal_Otomasyonu;
 GO
 
-DECLARE @kisitAdi NVARCHAR(200);
-
-SELECT @kisitAdi = name
-FROM sys.check_constraints
-WHERE parent_object_id = OBJECT_ID('Urunler_table')
-  AND definition LIKE N'%Stok_kg%';
-
-IF @kisitAdi IS NOT NULL
-    EXEC(N'ALTER TABLE Urunler_table DROP CONSTRAINT [' + @kisitAdi + N']');
-GO
-
-IF COLUMNPROPERTY(OBJECT_ID('Satis_Detaylari_table'), 'Ara_Toplam', 'IsComputed') = 0
-BEGIN
-    ALTER TABLE Satis_Detaylari_table DROP COLUMN Ara_Toplam;
-    ALTER TABLE Satis_Detaylari_table ADD Ara_Toplam AS (MiktarKg * Birim_Fiyat);
-END
-GO
-
 CREATE OR ALTER TRIGGER TRG_StokGuncelle
 ON Stok_Hareketleri_table
 AFTER INSERT, UPDATE, DELETE
