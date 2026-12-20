@@ -16,7 +16,8 @@ Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_O
 └── veritabani/
     ├── 01_Tablolar.sql       # Veritabanı ve 6 tablo
     ├── 02_Veriler.sql        # Örnek veriler (INSERT cümleleri)
-    └── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
+    ├── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
+    └── 04_Triggerlar.sql     # Trigger'lar (stok, satış toplamı, müşteri bakiyesi)
 ```
 
 ## Tablolar
