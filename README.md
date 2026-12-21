@@ -2,7 +2,7 @@
 
 Veritabanı Yönetim Sistemleri dersi final projesi için hazırladığım bir hal otomasyonu. Antalya'daki bir portakal ve nar halinin üretici, ürün, müşteri, stok ve satış kayıtlarını tutmak için yapıyorum.
 
-Şu ana kadar veritabanı tablolarını oluşturdum, örnek verileri ekledim, tüm ekleme/listeleme/güncelleme/silme işlemlerini yapan stored procedure'leri, otomatik hesaplamalar için trigger'ları ve sorguları hızlandıran index'leri yazdım.
+Şu ana kadar veritabanı tablolarını oluşturdum, örnek verileri ekledim, tüm ekleme/listeleme/güncelleme/silme işlemlerini yapan stored procedure'leri, otomatik hesaplamalar için trigger'ları, sorguları hızlandıran index'leri ve özel rapor sorgularını yazdım.
 
 Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_Otomasyonu**
 
@@ -18,7 +18,8 @@ Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_O
     ├── 02_Veriler.sql        # Örnek veriler (INSERT cümleleri)
     ├── 03_Prosedurler.sql    # Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil)
     ├── 04_Triggerlar.sql     # Trigger'lar (stok, satış toplamı, müşteri bakiyesi)
-    └── 05_Indexler.sql       # Index'ler (ürün, satış, stok hareketi)
+    ├── 05_Indexler.sql       # Index'ler (ürün, satış, stok hareketi)
+    └── 06_Raporlar.sql       # Özel sorgular (10 rapor sorusu)
 ```
 
 ## Tablolar
@@ -211,6 +212,23 @@ INCLUDE (Kalite_Sinifi, Birim_Fiyat, Stok_kg);
 
 Üç index de `CREATE NONCLUSTERED INDEX ... ON ... INCLUDE (...)` yapısındadır ve her biri farklı bir tablodadır. Bu index'ler `usp_UrunListele`, `usp_SatisListele` ve `usp_StokHareketListele` prosedürlerinin kullandığı filtre ve sıralamaları destekler.
 
+## Özel Sorgular
+
+Raporlama için 10 özel sorgu hazırladım; kodları `veritabani/06_Raporlar.sql` dosyasında.
+
+| # | Zorluk | Soru | Kullanılan tablolar |
+|---|---|---|---|
+| 1 | Orta | Kategorilere göre ürün sayısı, toplam stok kg ve stok değeri nedir? | `Urunler_table` |
+| 2 | Zor | Her ürün kaç kez satıldı, toplam kaç kg ve kaç TL? (İptal hariç.) | `Urunler_table`, `Satis_Detaylari_table`, `Satisler_table` |
+| 3 | Orta | Ödeme durumuna göre fiş sayısı ve toplam tutar nedir? | `Satisler_table` |
+| 4 | Zor | Kategorilere göre toplam satılan kg ve tutar nedir? (İptal hariç.) | `Urunler_table`, `Satis_Detaylari_table`, `Satisler_table` |
+| 5 | Orta | Bölgelere göre toplam giriş kg ve kasa sayısı nedir? | `Stok_Hareketleri_table`, `Ureticiler_table` |
+| 6 | Zor | Her ürünün hareket tipine göre toplam kg miktarı nedir? | `Stok_Hareketleri_table`, `Urunler_table` |
+| 7 | Orta | Müşterilerin fiş sayısı ve toplam alışveriş tutarı nedir? (İptal hariç.) | `Musteriler_table`, `Satisler_table` |
+| 8 | Zor | Hiç satılmamış ürünler hangileri? | `Urunler_table`, `Satis_Detaylari_table` |
+| 9 | Orta | Her müşterinin son alışveriş tarihi ve toplam tutarı nedir? (İptal hariç.) | `Musteriler_table`, `Satisler_table` |
+| 10 | Zor | 1 Aralık 2026'dan itibaren yapılan satışlarda hangi üründen kaç kg satıldı, tutarı ne? (İptal hariç.) | `Satis_Detaylari_table`, `Satisler_table`, `Urunler_table` |
+
 ## Şimdilik Durum
 
 - [x] Veritabanı ve 6 tablo
@@ -221,5 +239,6 @@ INCLUDE (Kalite_Sinifi, Birim_Fiyat, Stok_kg);
 - [x] Stored procedure'ler (Ekle, Listele, Ara, Güncelle, Sil) – 27 prosedür
 - [x] Trigger'lar (stok, satış toplamı, müşteri bakiyesi) – 3 trigger
 - [x] Index'ler (ürün, satış, stok hareketi) – 3 nonclustered index
+- [x] Özel sorgular (10 rapor sorusu) – `06_Raporlar.sql`
 
-Sonraki adımlarda özel rapor sorguları ve C# WinForms ekranlarını ekleyeceğim.
+Sonraki adımlarda C# WinForms ekranlarını ekleyeceğim.
