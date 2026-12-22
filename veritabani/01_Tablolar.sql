@@ -27,7 +27,7 @@ CREATE TABLE Urunler_table (
     Kategori NVARCHAR(50) NOT NULL,
     Kalite_Sinifi NVARCHAR(30) NOT NULL DEFAULT '1.Kalite',
     Birim_Fiyat DECIMAL(10,2) NOT NULL CHECK (Birim_Fiyat >= 0),
-    Stok_kg DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (Stok_kg >= 0),
+    Stok_kg DECIMAL(12,2) NOT NULL DEFAULT 0,
     UNIQUE (Urun_Adi, Kategori, Kalite_Sinifi)
 );
 GO
@@ -63,7 +63,7 @@ CREATE TABLE Satis_Detaylari_table (
     Urun_id INT NOT NULL FOREIGN KEY REFERENCES Urunler_table(Urun_id),
     MiktarKg DECIMAL(12,2) NOT NULL CHECK (MiktarKg > 0),
     Birim_Fiyat DECIMAL(10,2) NOT NULL CHECK (Birim_Fiyat >= 0),
-    Ara_Toplam DECIMAL(23,4) NULL
+    Ara_Toplam AS (MiktarKg * Birim_Fiyat) PERSISTED
 );
 GO
 

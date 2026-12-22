@@ -44,14 +44,14 @@ VALUES
     (3, 14300.00, N'Beklemede');
 
 -- 5) Satış detayları (fişlerdeki ürün kalemleri)
-INSERT INTO Satis_Detaylari_table (Satis_id, Urun_id, MiktarKg, Birim_Fiyat, Ara_Toplam)
+INSERT INTO Satis_Detaylari_table (Satis_id, Urun_id, MiktarKg, Birim_Fiyat)
 VALUES
-    (1, 1, 150, 25.00, 3750.00),
-    (1, 4, 100, 35.00, 3500.00),
-    (2, 4, 80,  35.00, 2800.00),
-    (2, 2, 120, 22.50, 2700.00),
-    (3, 4, 200, 35.50, 7100.00),
-    (3, 1, 300, 24.00, 7200.00);
+    (1, 1, 150, 25.00),
+    (1, 4, 100, 35.00),
+    (2, 4, 80,  35.00),
+    (2, 2, 120, 22.50),
+    (3, 4, 200, 35.50),
+    (3, 1, 300, 24.00);
 
 -- 6) Stok hareketleri
 -- GIRIS ve IADE: stoğa giren ürünler (üretici belli)
