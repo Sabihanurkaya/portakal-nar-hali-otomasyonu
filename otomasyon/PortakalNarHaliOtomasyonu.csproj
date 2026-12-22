@@ -12,4 +12,52 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Update="FrmAnaMenu.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmAnaMenu.Designer.cs">
+      <DependentUpon>FrmAnaMenu.cs</DependentUpon>
+    </Compile>
+    <Compile Update="FrmUrunler.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmUrunler.Designer.cs">
+      <DependentUpon>FrmUrunler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="FrmUreticiler.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmUreticiler.Designer.cs">
+      <DependentUpon>FrmUreticiler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="FrmMusteriler.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmMusteriler.Designer.cs">
+      <DependentUpon>FrmMusteriler.cs</DependentUpon>
+    </Compile>
+    <Compile Update="FrmStok.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmStok.Designer.cs">
+      <DependentUpon>FrmStok.cs</DependentUpon>
+    </Compile>
+    <Compile Update="FrmSatis.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmSatis.Designer.cs">
+      <DependentUpon>FrmSatis.cs</DependentUpon>
+    </Compile>
+    <Compile Update="FrmRaporlar.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FrmRaporlar.Designer.cs">
+      <DependentUpon>FrmRaporlar.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="FrmUrunler.resx">
+      <DependentUpon>FrmUrunler.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>
