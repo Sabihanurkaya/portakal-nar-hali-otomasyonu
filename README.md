@@ -13,6 +13,18 @@ Veritabanı: **SQL Server Express** (`.\SQLEXPRESS`) - Veritabanı adı: **Hal_O
 ├── README.md
 ├── .gitignore
 ├── ER_Diyagrami.png          # Tabloların ilişkilerini gösteren diyagram
+├── otomasyon/
+│   ├── PortakalNarHaliOtomasyonu.csproj
+│   ├── Program.cs
+│   ├── Data/Veritabani.cs
+│   ├── FrmAnaMenu.cs + FrmAnaMenu.Designer.cs
+│   ├── FrmUrunler.cs + FrmUrunler.Designer.cs
+│   ├── FrmUreticiler.cs + FrmUreticiler.Designer.cs
+│   ├── FrmMusteriler.cs + FrmMusteriler.Designer.cs
+│   ├── FrmStok.cs + FrmStok.Designer.cs
+│   ├── FrmSatis.cs + FrmSatis.Designer.cs
+│   ├── FrmRaporlar.cs + FrmRaporlar.Designer.cs
+│   └── FrmUrunler.resx
 └── veritabani/
     ├── 01_Tablolar.sql          # Veritabanı ve 6 tablo
     ├── 02_Veriler.sql           # Örnek veriler (INSERT cümleleri)
@@ -266,6 +278,18 @@ C# WinForms ile 7 ekran hazırladım. Ekranlardaki tüm ekleme, listeleme, arama
 | `FrmRaporlar` | 10 raporu `usp_Rapor_...` prosedürleriyle görüntüleme |
 
 Tablolarda ortak bir tema kullanılıyor: nar kırmızısı başlık satırı, portakal turuncusu seçili satır, açık şeftali tonunda dönüşümlü satırlar.
+
+### Çalıştırma
+
+1. SQL Server Express servisi çalışıyor ve `Hal_Otomasyonu` veritabanı kurulu olmalı.
+2. Visual Studio'da `otomasyon/PortakalNarHaliOtomasyonu.csproj` dosyasını açıp **F5** ile çalıştırabilirsin.
+3. Terminalden çalıştırmak için:
+
+```powershell
+dotnet run --project otomasyon/PortakalNarHaliOtomasyonu.csproj
+```
+
+Bağlantı bilgisi `otomasyon/Data/Veritabani.cs` içindedir; varsayılan olarak `.\SQLEXPRESS` üzerindeki `Hal_Otomasyonu` veritabanına Windows kimlik doğrulamasıyla bağlanır. `bin/` ve `obj/` klasörleri `.gitignore` sayesinde depoya eklenmez.
 
 ## Durum
 
